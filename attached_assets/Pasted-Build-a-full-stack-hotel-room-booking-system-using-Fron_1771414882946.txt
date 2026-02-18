@@ -1,0 +1,301 @@
+Build a full-stack hotel room booking system using:
+Frontend: React (separate User app and Admin app)
+Backend: Node.js + Express
+Database: PostgreSQL
+ORM/Query: Prisma or Sequelize (prefer Prisma)
+Auth: JWT based authentication
+Styling: Simple modern UI (no heavy design needed)
+Images: Use placeholder/sample images (admin will upload later)
+---
+PROJECT STRUCTURE
+Create three apps inside one monorepo:
+1) Backend
+npm start
+Runs Node.js API server.
+2) User Frontend
+npm run user
+Runs user booking website.
+3) Admin Frontend
+npm run admin
+Runs admin dashboard.
+--
+DATABASE COMMANDS
+Add scripts:
+npm run migrate
+Creates all PostgreSQL tables.
+npm run seed
+Adds demo data:
+demo admin account
+demo users
+demo room types
+demo rooms
+sample bookings
+---
+USER REGISTRATION REQUIREMENTS
+Create full registration form with validation.
+Personal Information
+firstName
+lastName
+dateOfBirth
+gender (optional)
+nationality
+email
+phoneNumber (with country code)
+
+Address Details
+streetAddress
+city
+state
+postalCode
+country
+
+Account Credentials
+email used as username
+password
+confirmPassword
+
+Emergency Contact
+emergencyName
+relationship
+emergencyPhone
+
+Password must be hashed using bcrypt.
+--
+ROOM SYSTEM LOGIC
+Hotel contains multiple Room Types:
+Default room types:
+Normal
+Semi Deluxe
+Deluxe
+Ultra Deluxe
+
+Admin can create more types later.
+
+Each room type contains:
+name
+description
+pricePerPerson
+features
+imageurl or placeholder
+
+---
+ROOM STRUCTURE
+Each Room Type has 8 rooms total:
+4 rooms for SMALL capacity (max 4 persons)
+4 rooms for BIG capacity (6–8 persons)
+
+Fields:
+roomNumber
+roomTypeId
+capacity
+status (AVAILABLE / BOOKED / OCCUPIED / MAINTENANCE)
+
+---
+
+BOOKING RULES
+User selects:
+checkInDate
+checkInTime
+checkOutDate
+checkOutTime
+numberOfPersons
+roomType
+roomCapacity (4 and 8)
+
+System must:
+Check available rooms
+Prevent overbooking
+Max 4 persons for small rooms
+Max 8 persons for big rooms
+
+Payment is NOT online.
+
+System only calculates and shows:
+totalPrice = pricePerPerson * numberOfPersons * numberOfDays
+
+---
+USER FEATURES
+User App must include:
+Authentication
+Register
+Login
+Logout
+Booking
+View room types
+See availability count
+View price per person
+Book room
+View booking history
+Booking Status
+
+Show:
+Confirmed
+Checked-in
+Checked-out
+Cancelled
+
+---
+ADMIN FEATURES
+Admin Dashboard must include:
+Room Type Management
+Add room type
+Edit room type
+Edit price per person based on the room type
+Delete room type
+Upload image later
+
+Room Management
+Add rooms
+Edit rooms
+Delete rooms
+Change status manually
+
+Booking Management
+Admin can:
+See all bookings
+See currently staying users
+See past stayed users
+See future bookings
+
+Manually change:
+AVAILABLE
+BOOKED
+OCCUPIED
+CHECKED_OUT
+
+Admin must be able to:
+Shift user to another room
+Force checkout
+Change booking status manually
+---
+
+DATABASE TABLES (REQUIRED)
+Design relational schema:
+Users
+id
+firstName
+lastName
+dob
+gender
+nationality
+email
+phone
+passwordHash
+address fields
+emergency contact fields
+role (USER / ADMIN)
+
+RoomTypes
+id
+name
+description
+pricePerPerson
+features
+imageUrl
+
+Rooms
+id
+roomNumber
+capacity
+status
+roomTypeId
+
+Bookings
+id
+userId
+roomId
+checkInDateTime
+checkOutDateTime
+
+persons
+totalPrice
+bookingStatus
+
+--
+
+API STRUCTURE
+Create REST API:
+Auth
+POST /auth/register
+POST /auth/login
+User APIs
+
+GET /rooms
+POST /bookings
+GET /my-bookings
+
+Admin APIs
+
+POST /admin/room-type
+PUT /admin/room-type/:id
+DELETE /admin/room-type/:id
+
+POST /admin/room
+PUT /admin/room/:id
+DELETE /admin/room/:id
+
+GET /admin/bookings
+PUT /admin/bookings/:id/status
+---
+
+UI REQUIREMENTS
+Keep UI simple but clean.
+User Pages:
+Home (Room Types)
+Booking Page
+My Bookings
+Register/Login
+
+Admin Pages:
+Dashboard
+Room Types
+Rooms
+Bookings
+Current Stay List
+
+---
+SEED DATA
+
+npm run seed must create:
+1 admin login
+5 demo users
+4 room types (Normal → Ultra Deluxe)
+8 rooms per type
+
+sample bookings
+
+Use placeholder images or empty imageUrl.
+
+---
+
+AUTH RULES
+
+JWT auth
+Role-based protection
+Admin routes protected
+Password hashed
+---
+EXTRA IMPORTANT BEHAVIOR
+System must:
+Show availability count dynamically
+Prevent selecting full rooms
+Automatically mark room BOOKED after reservation
+Allow admin manual override anytime
+---
+
+CODE STYLE
+Clean folder structure
+Environment variables (.env)
+PostgreSQL connection pooling
+Reusable components in React
+Modular backend (controllers, routes, models, services)
+---
+FINAL GOAL
+
+Generate a fully working full-stack project that runs with:
+
+npm start        → backend
+npm run user     → user frontend
+npm run admin    → admin frontend
+npm run migrate  → create database tables
+npm run seed     → add demo data
