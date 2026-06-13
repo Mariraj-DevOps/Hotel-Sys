@@ -1,11 +1,11 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { 
-  Hotel, 
-  LogOut, 
-  User as UserIcon, 
-  LayoutDashboard, 
+import {
+  Hotel,
+  LogOut,
+  User as UserIcon,
+  LayoutDashboard,
   CalendarDays,
   Menu,
   X
@@ -27,16 +27,18 @@ export function Navbar() {
 
   const isAdmin = user?.role === "ADMIN";
 
-  const navLinks = isAdmin 
+  const navLinks = isAdmin
     ? [
-        { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { href: "/admin/rooms", label: "Rooms", icon: Hotel },
-        { href: "/admin/bookings", label: "Bookings", icon: CalendarDays },
-      ]
+      { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/admin/rooms", label: "Rooms", icon: Hotel },
+      { href: "/admin/room-types", label: "Categories", icon: Menu },
+      { href: "/admin/bookings", label: "Bookings", icon: CalendarDays },
+      { href: "/admin/users", label: "Users", icon: UserIcon },
+    ]
     : [
-        { href: "/", label: "Home", icon: Hotel },
-        { href: "/my-bookings", label: "My Stays", icon: CalendarDays },
-      ];
+      { href: "/", label: "Home", icon: Hotel },
+      { href: "/my-bookings", label: "My Stays", icon: CalendarDays },
+    ];
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -47,16 +49,15 @@ export function Navbar() {
             LuxeStay
           </span>
         </Link>
-        
+
         {/* Desktop Nav */}
         <div className="hidden md:flex md:flex-1">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`mr-6 flex items-center text-sm font-medium transition-colors hover:text-primary ${
-                location === link.href ? "text-primary" : "text-muted-foreground"
-              }`}
+              className={`mr-6 flex items-center text-sm font-medium transition-colors hover:text-primary ${location === link.href ? "text-primary" : "text-muted-foreground"
+                }`}
             >
               {link.label}
             </Link>
@@ -98,12 +99,12 @@ export function Navbar() {
               </Link>
             </div>
           )}
-          
+
           {/* Mobile Menu Toggle */}
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="md:hidden" 
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

@@ -7,7 +7,13 @@ import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/Auth";
 import Home from "@/pages/Home";
 import MyBookings from "@/pages/MyBookings";
+import Book from "@/pages/Book";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
+import AdminRooms from "@/pages/admin/AdminRooms";
+import AdminBookings from "@/pages/admin/AdminBookings";
+import AdminRoomTypes from "@/pages/admin/AdminRoomTypes";
+import AdminCreateBooking from "@/pages/admin/AdminCreateBooking";
+import AdminUsers from "@/pages/admin/AdminUsers";
 
 function ProtectedRoute({ component: Component, adminOnly = false }: { component: React.ComponentType, adminOnly?: boolean }) {
   const { user, isLoading } = useAuth();
@@ -30,19 +36,41 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/auth" component={AuthPage} />
-      
+
       {/* User Routes */}
       <Route path="/my-bookings">
         <ProtectedRoute component={MyBookings} />
       </Route>
-      
+
+      <Route path="/book" component={Book} />
+
       {/* Admin Routes */}
       <Route path="/admin/dashboard">
         <ProtectedRoute component={AdminDashboard} adminOnly />
       </Route>
-      
+
+      <Route path="/admin/rooms">
+        <ProtectedRoute component={AdminRooms} adminOnly />
+      </Route>
+
+      <Route path="/admin/bookings">
+        <ProtectedRoute component={AdminBookings} adminOnly />
+      </Route>
+
+      <Route path="/admin/room-types">
+        <ProtectedRoute component={AdminRoomTypes} adminOnly />
+      </Route>
+
+      <Route path="/admin/book">
+        <ProtectedRoute component={AdminCreateBooking} adminOnly />
+      </Route>
+
+      <Route path="/admin/users">
+        <ProtectedRoute component={AdminUsers} adminOnly />
+      </Route>
+
       {/* Add more admin routes here like /admin/rooms, /admin/bookings */}
-      
+
       <Route component={NotFound} />
     </Switch>
   );

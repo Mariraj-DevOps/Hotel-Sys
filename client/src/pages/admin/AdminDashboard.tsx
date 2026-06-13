@@ -11,7 +11,7 @@ export default function AdminDashboard() {
   const activeBookings = bookings?.filter((b: any) => b.status === "CHECKED_IN") || [];
   const confirmedBookings = bookings?.filter((b: any) => b.status === "CONFIRMED") || [];
   const totalRevenue = bookings?.reduce((acc: number, curr: any) => acc + curr.totalPrice, 0) || 0;
-  
+
   const stats = [
     {
       title: "Active Guests",
@@ -33,7 +33,7 @@ export default function AdminDashboard() {
     },
     {
       title: "Revenue",
-      value: `$${totalRevenue.toLocaleString()}`,
+      value: `₹${totalRevenue.toLocaleString()}`,
       icon: DollarSign,
       desc: "Total earnings",
     },
@@ -43,7 +43,7 @@ export default function AdminDashboard() {
     <PageWrapper>
       <div className="container py-10 px-4 md:px-6">
         <h1 className="text-3xl font-display font-bold mb-8">Admin Dashboard</h1>
-        
+
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
           {stats.map((stat, index) => (
             <Card key={index}>

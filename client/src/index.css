@@ -31,6 +31,9 @@
   --input: 30 10% 88%;
   --ring: 25 35% 35%;
   
+  --popover: 30 20% 98%;
+  --popover-foreground: 222 47% 11%;
+  
   --radius: 0.75rem;
 }
 
@@ -56,6 +59,9 @@
   --border: 217 19% 27%;
   --input: 217 19% 27%;
   --ring: 224 76% 48%;
+
+  --popover: 222 47% 11%;
+  --popover-foreground: 210 40% 98%;
 }
 
 @layer base {

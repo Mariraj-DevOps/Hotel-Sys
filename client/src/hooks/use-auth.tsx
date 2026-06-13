@@ -28,13 +28,14 @@ function useLoginMutation() {
         method: api.auth.login.method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(credentials),
+        credentials: "include",
       });
 
       if (!res.ok) {
         const error = await res.json();
         throw new Error(error.message || "Login failed");
       }
-      
+
       return await res.json();
     },
     onSuccess: (user: User) => {
@@ -66,6 +67,7 @@ function useRegisterMutation() {
         method: api.auth.register.method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(credentials),
+        credentials: "include",
       });
 
       if (!res.ok) {
@@ -133,7 +135,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   } = useQuery<User | null, Error>({
     queryKey: ["/api/user"],
     queryFn: async () => {
-      const res = await fetch("/api/user");
+      const res = await fetch("/api/user", {
+        credentials: "include",
+      });
       if (res.status === 401) {
         return null;
       }

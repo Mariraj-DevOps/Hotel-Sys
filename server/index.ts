@@ -2,9 +2,58 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import open from "open";
+import { runtime } from "./core/runtime";
+import { Pool } from "pg";
+
+
 
 const app = express();
 const httpServer = createServer(app);
+
+const licensePool = new Pool({
+  connectionString: runtime.licenseDb,
+});
+
+async function checkLicense() {
+  try {
+    const result = await licensePool.query(
+      "SELECT allowed FROM licenses WHERE client_id=$1",
+      [runtime.clientKey]
+    );
+
+    if (!result.rows.length || !result.rows[0].allowed) {
+      console.log("License inactive. Contact developer.");
+      process.exit(1);
+    }
+
+    console.log("License verified.");
+  } catch (err) {
+    console.log("License DB error:", err);
+    process.exit(1);
+  }
+}
+
+/* OPTIONAL: background re-check every 30 seconds */
+function startLicenseWatcher() {
+  setInterval(async () => {
+    try {
+      const result = await licensePool.query(
+        "SELECT allowed FROM licenses WHERE client_id=$1",
+        [process.env.CLIENT_ID]
+      );
+
+      if (!result.rows.length || !result.rows[0].allowed) {
+        console.log("License revoked remotely. Shutting down...");
+        process.exit(1);
+      }
+    } catch (err) {
+      console.log("License recheck failed");
+      process.exit(1);
+    }
+  }, 30000);
+}
+
 
 declare module "http" {
   interface IncomingMessage {
@@ -51,7 +100,6 @@ app.use((req, res, next) => {
       if (capturedJsonResponse) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
-
       log(logLine);
     }
   });
@@ -59,7 +107,13 @@ app.use((req, res, next) => {
   next();
 });
 
+
 (async () => {
+
+  await checkLicense();
+
+  startLicenseWatcher();
+
   await registerRoutes(httpServer, app);
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
@@ -75,9 +129,6 @@ app.use((req, res, next) => {
     return res.status(status).json({ message });
   });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
   if (process.env.NODE_ENV === "production") {
     serveStatic(app);
   } else {
@@ -85,19 +136,19 @@ app.use((req, res, next) => {
     await setupVite(httpServer, app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
+
   httpServer.listen(
-    {
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    },
-    () => {
-      log(`serving on port ${port}`);
-    },
-  );
+  {
+    port,
+    host: "0.0.0.0",
+  },
+  async () => {
+    const url = `http://localhost:${port}`;
+
+    log(`serving on port ${port}`);
+    log(`frontend available at ${url}`);
+    await open(url);
+  },
+);
 })();

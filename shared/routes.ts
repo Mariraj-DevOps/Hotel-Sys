@@ -166,11 +166,43 @@ export const api = {
     updateStatus: {
       method: 'PUT' as const,
       path: '/api/bookings/:id/status' as const,
-      input: z.object({ status: z.enum(["CONFIRMED", "CHECKED_IN", "CHECKED_OUT", "CANCELLED"]) }),
+      input: z.object({
+        status: z.enum(["CONFIRMED", "CHECKED_IN", "CHECKED_OUT", "CANCELLED"]),
+        roomId: z.number().optional(),
+      }),
       responses: {
         200: z.custom<typeof bookings.$inferSelect>(),
         404: errorSchemas.notFound,
       },
+    }
+  },
+  admin: {
+    users: {
+      list: {
+        method: 'GET' as const,
+        path: '/api/admin/users' as const,
+        responses: {
+          200: z.array(z.custom<typeof users.$inferSelect>()),
+          401: errorSchemas.unauthorized,
+        },
+      },
+      update: {
+        method: 'PATCH' as const,
+        path: '/api/admin/users/:id' as const,
+        input: insertUserSchema.partial(),
+        responses: {
+          200: z.custom<typeof users.$inferSelect>(),
+          404: errorSchemas.notFound,
+        },
+      },
+      delete: {
+        method: 'DELETE' as const,
+        path: '/api/admin/users/:id' as const,
+        responses: {
+          204: z.void(),
+          404: errorSchemas.notFound,
+        },
+      }
     }
   }
 };

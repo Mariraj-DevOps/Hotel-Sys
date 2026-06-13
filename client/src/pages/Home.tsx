@@ -3,25 +3,34 @@ import { useRoomTypes } from "@/hooks/use-rooms";
 import { RoomCard } from "@/components/shared/RoomCard";
 import { RoomType } from "@shared/schema";
 import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { ArrowRight, Star, ShieldCheck, Clock } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import AdminCreateBooking from "./admin/AdminCreateBooking";
 
 export default function Home() {
   const { data: roomTypes, isLoading } = useRoomTypes();
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+
+  // If Admin is logged in, show the Admin Booking interface directly or redirect
+  if (user?.role === "ADMIN") {
+    return <AdminCreateBooking />;
+  }
 
   return (
     <PageWrapper>
       {/* Hero Section */}
       <section className="relative h-[80vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <img 
-            src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=2070&auto=format&fit=crop" 
-            alt="Luxury Hotel" 
+          <img
+            src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=2070&auto=format&fit=crop"
+            alt="Luxury Hotel"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-black/40" />
         </div>
-        
+
         <div className="relative z-10 text-center text-white max-w-4xl px-4 animate-in fade-in zoom-in duration-700">
           <h1 className="font-display text-5xl md:text-7xl font-bold mb-6 tracking-tight">
             Sanctuary of Serenity

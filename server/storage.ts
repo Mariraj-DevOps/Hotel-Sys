@@ -11,7 +11,10 @@ const PostgresSessionStore = connectPg(session);
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUsers(): Promise<User[]>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, user: Partial<User>): Promise<User>;
+  deleteUser(id: number): Promise<void>;
 
   getRoomTypes(): Promise<RoomType[]>;
   getRoomType(id: number): Promise<RoomType | undefined>;
@@ -19,15 +22,15 @@ export interface IStorage {
   updateRoomType(id: number, roomType: Partial<RoomType>): Promise<RoomType>;
   deleteRoomType(id: number): Promise<void>;
 
-  getRooms(filters?: { roomTypeId?: number, status?: string }): Promise<(Room & { type: RoomType })[]>;
+  getRooms(filters?: { roomTypeId?: number, status?: string, capacity?: number }): Promise<(Room & { type: RoomType })[]>;
   createRoom(room: Omit<Room, "id">): Promise<Room>;
   updateRoom(id: number, room: Partial<Room>): Promise<Room>;
   deleteRoom(id: number): Promise<void>;
-  
+
   getBookings(filters?: { userId?: number, status?: string }): Promise<(Booking & { room: Room, user: User })[]>;
   createBooking(booking: InsertBooking): Promise<Booking>;
-  updateBookingStatus(id: number, status: string): Promise<Booking>;
-  
+  updateBookingStatus(id: number, status: string, roomId?: number): Promise<Booking>;
+
   sessionStore: session.Store;
 }
 
@@ -51,9 +54,22 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async getUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User> {
+    const [user] = await db.update(users).set(updates).where(eq(users.id, id)).returning();
+    return user;
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    await db.delete(users).where(eq(users.id, id));
   }
 
   async getRoomTypes(): Promise<RoomType[]> {
@@ -79,7 +95,7 @@ export class DatabaseStorage implements IStorage {
     await db.delete(roomTypes).where(eq(roomTypes.id, id));
   }
 
-  async getRooms(filters?: { roomTypeId?: number, status?: string }): Promise<(Room & { type: RoomType })[]> {
+  async getRooms(filters?: { roomTypeId?: number, status?: string, capacity?: number }): Promise<(Room & { type: RoomType })[]> {
     let query = db.select({
       room: rooms,
       type: roomTypes
@@ -90,7 +106,7 @@ export class DatabaseStorage implements IStorage {
       // Actually better to just filter in JS if dataset small, but standard SQL is better.
       // We will construct WHERE clause.
     }
-    
+
     // Executing the query and mapping the result
     const result = await query;
     let mapped = result.map(({ room, type }) => ({ ...room, type }));
@@ -101,7 +117,10 @@ export class DatabaseStorage implements IStorage {
     if (filters?.status) {
       mapped = mapped.filter(r => r.status === filters.status);
     }
-    
+    if (filters?.capacity) {
+      mapped = mapped.filter(r => r.capacity === filters.capacity);
+    }
+
     return mapped;
   }
 
@@ -112,7 +131,15 @@ export class DatabaseStorage implements IStorage {
 
   async updateRoom(id: number, updates: Partial<Room>): Promise<Room> {
     const [room] = await db.update(rooms).set(updates).where(eq(rooms.id, id)).returning();
-    return room;
+    // Fetch with type for consistent return
+    const [roomWithType] = await db.select({
+      room: rooms,
+      type: roomTypes
+    }).from(rooms)
+      .innerJoin(roomTypes, eq(rooms.roomTypeId, roomTypes.id))
+      .where(eq(rooms.id, id));
+
+    return { ...roomWithType.room, type: roomWithType.type } as any;
   }
 
   async deleteRoom(id: number): Promise<void> {
@@ -120,24 +147,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBookings(filters?: { userId?: number, status?: string }): Promise<(Booking & { room: Room, user: User })[]> {
-     const result = await db.select({
-        booking: bookings,
-        room: rooms,
-        user: users
-      })
+    const result = await db.select({
+      booking: bookings,
+      room: rooms,
+      user: users
+    })
       .from(bookings)
       .innerJoin(rooms, eq(bookings.roomId, rooms.id))
       .innerJoin(users, eq(bookings.userId, users.id));
-      
-      let mapped = result.map(({ booking, room, user }) => ({ ...booking, room, user }));
 
-      if (filters?.userId) {
-        mapped = mapped.filter(b => b.userId === filters.userId);
-      }
-      if (filters?.status) {
-        mapped = mapped.filter(b => b.status === filters.status);
-      }
-      return mapped;
+    let mapped = result.map(({ booking, room, user }) => ({ ...booking, room, user }));
+
+    if (filters?.userId) {
+      mapped = mapped.filter(b => b.userId === filters.userId);
+    }
+    if (filters?.status) {
+      mapped = mapped.filter(b => b.status === filters.status);
+    }
+    return mapped;
   }
 
   async createBooking(booking: InsertBooking): Promise<Booking> {
@@ -145,9 +172,11 @@ export class DatabaseStorage implements IStorage {
     return newBooking;
   }
 
-  async updateBookingStatus(id: number, status: string): Promise<Booking> {
+  async updateBookingStatus(id: number, status: string, roomId?: number): Promise<Booking> {
+    const updates: any = { status };
+    if (roomId) updates.roomId = roomId;
     // @ts-ignore - enum casting
-    const [booking] = await db.update(bookings).set({ status }).where(eq(bookings.id, id)).returning();
+    const [booking] = await db.update(bookings).set(updates).where(eq(bookings.id, id)).returning();
     return booking;
   }
 }

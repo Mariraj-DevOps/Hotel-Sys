@@ -13,7 +13,7 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(), // email used as username
   password: text("password").notNull(),
   role: userRoleEnum("role").default("USER").notNull(),
-  
+
   // Personal Info
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
@@ -43,7 +43,7 @@ export const roomTypes = pgTable("room_types", {
   description: text("description").notNull(),
   pricePerPerson: integer("price_per_person").notNull(),
   features: text("features").array(), // Array of strings for features
-  imageUrl: text("image_url"),
+  images: text("images").array(), // Multiple image URLs
   capacity: integer("capacity").notNull(), // 4 or 8
 });
 
@@ -52,6 +52,7 @@ export const rooms = pgTable("rooms", {
   roomNumber: text("room_number").notNull().unique(),
   roomTypeId: integer("room_type_id").references(() => roomTypes.id).notNull(),
   status: roomStatusEnum("status").default("AVAILABLE").notNull(),
+  capacity: integer("capacity").notNull(), // 4 or 8
 });
 
 export const bookings = pgTable("bookings", {
@@ -100,7 +101,7 @@ export const usersRelations = relations(users, ({ many }) => ({
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
 export const insertRoomTypeSchema = createInsertSchema(roomTypes).omit({ id: true });
 export const insertRoomSchema = createInsertSchema(rooms).omit({ id: true });
-export const insertBookingSchema = createInsertSchema(bookings).omit({ id: true, createdAt: true, status: true, totalPrice: true });
+export const insertBookingSchema = createInsertSchema(bookings).omit({ id: true, createdAt: true });
 
 // Types
 export type User = typeof users.$inferSelect;

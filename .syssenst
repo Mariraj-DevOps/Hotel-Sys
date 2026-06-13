@@ -1,0 +1,2 @@
+CLIENT_ID=college_client_1
+LICENSE_DB_URL=postgresql://postgres.gtzirgwrxawqkooaqgpo:qOkomBGzgnQ6PVlI@aws-1-ap-south-1.pooler.supabase.com:6543/postgres

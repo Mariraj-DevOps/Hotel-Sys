@@ -10,13 +10,13 @@ import { User as SelectUser } from "@shared/schema";
 
 const scryptAsync = promisify(scrypt);
 
-async function hashPassword(password: string) {
+export async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
   const buf = (await scryptAsync(password, salt, 64)) as Buffer;
   return `${buf.toString("hex")}.${salt}`;
 }
 
-async function comparePasswords(supplied: string, stored: string) {
+export async function comparePasswords(supplied: string, stored: string) {
   const [hashed, salt] = stored.split(".");
   const hashedBuf = Buffer.from(hashed, "hex");
   const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
@@ -41,11 +41,25 @@ export function setupAuth(app: Express) {
 
   passport.use(
     new LocalStrategy(async (username, password, done) => {
-      const user = await storage.getUserByUsername(username);
-      if (!user || !(await comparePasswords(password, user.password))) {
-        return done(null, false);
-      } else {
+      try {
+        console.log(`Attempting login for user: ${username}`);
+        const user = await storage.getUserByUsername(username);
+        if (!user) {
+          console.log(`User not found: ${username}`);
+          return done(null, false);
+        }
+
+        const isMatch = await comparePasswords(password, user.password);
+        if (!isMatch) {
+          console.log(`Password mismatch for user: ${username}`);
+          return done(null, false);
+        }
+
+        console.log(`Login successful for user: ${username}`);
         return done(null, user);
+      } catch (error) {
+        console.error("Auth strategy error:", error);
+        return done(error);
       }
     }),
   );
@@ -68,6 +82,11 @@ export function setupAuth(app: Express) {
         ...req.body,
         password: hashedPassword,
       });
+
+      // If an admin is creating the user, don't log them in as the new user
+      if (req.isAuthenticated() && (req.user as any)?.role === "ADMIN") {
+        return res.status(201).json(user);
+      }
 
       req.login(user, (err) => {
         if (err) return next(err);

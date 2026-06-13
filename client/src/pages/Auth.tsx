@@ -32,7 +32,7 @@ import { Loader2 } from "lucide-react";
 export default function AuthPage() {
   const [, setLocation] = useLocation();
   const { user, loginMutation, registerMutation } = useAuth();
-  
+
   // If already logged in, redirect
   useEffect(() => {
     if (user) {
@@ -51,7 +51,7 @@ export default function AuthPage() {
     resolver: zodResolver(api.auth.register.input),
     defaultValues: {
       username: "", password: "", confirmPassword: "", role: "USER",
-      firstName: "", lastName: "", nationality: "", phoneNumber: "",
+      firstName: "", lastName: "", nationality: "", phoneNumber: "", dateOfBirth: "", gender: "Male",
       streetAddress: "", city: "", state: "", postalCode: "", country: "",
       emergencyName: "", emergencyRelationship: "", emergencyPhone: ""
     },
@@ -134,7 +134,7 @@ export default function AuthPage() {
               <CardContent className="h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
                 <Form {...registerForm}>
                   <form onSubmit={registerForm.handleSubmit((d) => registerMutation.mutate(d))} className="space-y-6">
-                    
+
                     {/* Account Info */}
                     <div className="space-y-4">
                       <h4 className="font-semibold text-sm text-primary uppercase tracking-wider">Account</h4>
@@ -227,6 +227,40 @@ export default function AuthPage() {
                             </FormItem>
                           )}
                         />
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={registerForm.control}
+                            name="dateOfBirth"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Date of Birth</FormLabel>
+                                <FormControl><Input type="date" {...field} value={field.value || ""} /></FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={registerForm.control}
+                            name="gender"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Gender</FormLabel>
+                                <FormControl>
+                                  <select
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                    {...field}
+                                    value={field.value || "Male"}
+                                  >
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                  </select>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
                       </div>
                     </div>
 
